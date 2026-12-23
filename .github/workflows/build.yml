@@ -2,6 +2,9 @@ name: Build unsigned IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
 
 permissions:
   contents: read
@@ -74,3 +77,23 @@ jobs:
           path: Plan-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download IPA
+        uses: actions/download-artifact@v4
+        with:
+          name: Plan-unsigned-ipa
+      - name: Publish as prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum Plan-unsigned.ipa
+          gh release create "build-${{ github.run_number }}" Plan-unsigned.ipa --prerelease --target "${{ github.sha }}" --title "Build ${{ github.run_number }}" --notes "Unsigned test build"
