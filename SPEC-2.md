@@ -1,0 +1,16 @@
+# todo-ios round 2: real app and widgets
+Keep all rules of SPEC.md: iOS 17+, XcodeGen, no entitlements, no App Groups, https only, nothing personal in the repo, Turkish UI.
+## App
+- First start: a setup screen asks for server address (https) and access key, checks them with GET {url}/api/v1/settings (Bearer), stores them in the Keychain (kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly). Clear Turkish errors. A settings screen can change or delete them.
+- Main screen: a full-screen WKWebView (non-persistent script injection, persistent data store) that shows {url}/ . The web UI reads its key from localStorage item `plan_token`; inject it with a WKUserScript at document start, main frame only, and only when the page origin equals the configured origin. JSON-encode the value; never build the script by plain string joining. Navigation to any other origin opens in Safari, never inside the web view. Pull to refresh, offline/error screen with "Tekrar dene", target=_blank handled, JS alert/confirm/prompt panels supported (WKUIDelegate). Respect safe areas and dark mode.
+- When the app goes to the background call WidgetCenter.shared.reloadAllTimelines().
+- A button in settings copies the server address and the key for pasting into the widget settings (UIPasteboard with expirationDate 2 minutes and localOnly).
+## Widgets (each is AppIntentConfiguration with the same two text parameters, server address and access key)
+1. NextTaskWidget: small, medium, accessoryRectangular. GET /api/v1/widget/next. `id` and `title` may be null, then show `reason` as an empty state. The "Bitti" button now calls POST {url}/api/v1/tasks/{id}/done with an Idempotency-Key header, then the timeline reloads. In sample mode the button does nothing. Carry url and token as intent parameters. Show a short error when the call fails (store the last error text in the extension's UserDefaults and clear it on the next success). Remove the tap counter.
+2. TodayWidget: medium, large. GET /api/v1/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD (today, Europe/Istanbul) -> {"items":[{"type":"event"|"task_block"|"task_due","title","start","end","all_day","date","time","done","conflict"}]}; unknown or missing fields must not break decoding. Lists what is still ahead today, all-day items first, with "+N daha".
+3. CountdownWidget: accessoryCircular, accessoryRectangular, small. Same calendar endpoint for the next 60 days (event items only). An extra optional text parameter "Kelime" (for example "sınav"): the next event whose title contains it, Turkish case-insensitive; without it the next event. Shows days left and the title.
+Shared networking in one file. Never log the key. Sample data when not configured. Refresh every 30 minutes; for TodayWidget also build entries at the start times of coming items. Do not cache with URLCache.
+## Icon
+Add Assets.xcassets with an AppIcon set (single 1024 universal entry) whose PNG is made in CI by a small Swift or Python-stdlib script `scripts/make_icon.py` (calendar page with a check mark, blue, no alpha) run before xcodegen; wire it in build.yml. Keep the rest of build.yml as it is (push trigger, publish job).
+## Other
+Set MARKETING_VERSION 0.2.0. README.md (Turkish) updated.

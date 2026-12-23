@@ -11,7 +11,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     TARGETED_DEVICE_FAMILY: "1"
@@ -26,12 +26,14 @@ targets:
       - path: Plan
         excludes:
           - Info.plist
+      - path: Shared
     settings:
       base:
         PRODUCT_NAME: Plan
         PRODUCT_BUNDLE_IDENTIFIER: com.planapp.plan
         INFOPLIST_FILE: Plan/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - target: PlanWidget
         embed: true
@@ -43,6 +45,7 @@ targets:
       - path: PlanWidget
         excludes:
           - Info.plist
+      - path: Shared
     settings:
       base:
         PRODUCT_NAME: PlanWidget

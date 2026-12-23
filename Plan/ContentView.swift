@@ -1,50 +1,101 @@
 import SwiftUI
-import WidgetKit
 
 struct ContentView: View {
-    @State private var reloadCount = 0
-
-    private var versionText: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "Sürüm \(short) (\(build))"
-    }
+    @StateObject private var store = CredentialsStore()
+    @State private var showingSettings = false
+    @State private var loadError: String?
+    @State private var isLoading = false
+    @State private var reloadToken = 0
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.green)
-
-            Text("Plan çalışıyor")
-                .font(.largeTitle.bold())
-
-            Text(versionText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            Button {
-                WidgetCenter.shared.reloadAllTimelines()
-                reloadCount += 1
-            } label: {
-                Label("Widget'ları yenile", systemImage: "arrow.clockwise")
+        Group {
+            if let credentials = store.credentials {
+                mainWebContainer(credentials: credentials)
+            } else {
+                SetupView(store: store)
             }
-            .buttonStyle(.borderedProminent)
-
-            if reloadCount > 0 {
-                Text("Yenileme istendi (\(reloadCount))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text("Widget'ı ana ekrana veya kilit ekranına ekleyin. Sunucu adresi ve erişim anahtarı widget ayarlarından girilir.")
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal)
         }
-        .padding()
+        .sheet(isPresented: $showingSettings) {
+            SettingsView(store: store)
+        }
+    }
+
+    @ViewBuilder
+    private func mainWebContainer(credentials: ServerCredentials) -> some View {
+        ZStack {
+            Color(uiColor: .systemBackground)
+                .ignoresSafeArea()
+
+            PlanWebView(
+                credentials: credentials,
+                reloadToken: reloadToken,
+                loadError: $loadError,
+                isLoading: $isLoading,
+                onOpenSettings: { showingSettings = true }
+            )
+            .id(credentials)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if let errorText = loadError {
+                OfflineErrorView(
+                    message: errorText,
+                    onRetry: {
+                        loadError = nil
+                        reloadToken &+= 1
+                    },
+                    onOpenSettings: {
+                        showingSettings = true
+                    }
+                )
+            }
+        }
+        .onChange(of: credentials) { _, _ in
+            loadError = nil
+            reloadToken &+= 1
+        }
+    }
+}
+
+private struct OfflineErrorView: View {
+    let message: String
+    let onRetry: () -> Void
+    let onOpenSettings: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground)
+
+            VStack(spacing: 16) {
+                Image(systemName: "wifi.exclamationmark")
+                    .font(.system(size: 48, weight: .medium))
+                    .foregroundStyle(.secondary)
+
+                Text("Bağlantı Kurulamadı")
+                    .font(.title3.bold())
+
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+
+                HStack(spacing: 12) {
+                    Button(action: onRetry) {
+                        Label("Tekrar dene", systemImage: "arrow.clockwise")
+                            .fontWeight(.semibold)
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    Button(action: onOpenSettings) {
+                        Label("Ayarlar", systemImage: "gearshape")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .padding(.top, 4)
+            }
+            .padding()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

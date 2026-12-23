@@ -2,6 +2,9 @@
 *.xcodeproj/
 *.xcworkspace/
 
+# Generated app icon PNG (built in CI by scripts/make_icon.py)
+Plan/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
 # Build output
 build/
 out/

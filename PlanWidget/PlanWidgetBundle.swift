@@ -5,5 +5,7 @@ import WidgetKit
 struct PlanWidgetBundle: WidgetBundle {
     var body: some Widget {
         NextTaskWidget()
+        TodayWidget()
+        CountdownWidget()
     }
 }
