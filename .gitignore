@@ -1,0 +1,31 @@
+# XcodeGen output (generated, not committed)
+*.xcodeproj/
+*.xcworkspace/
+
+# Build output
+build/
+out/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM/
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Secrets / local config
+.env
+*.env
+*.local
+*.mobileprovision
+*.p12
+*.cer

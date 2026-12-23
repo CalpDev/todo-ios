@@ -1,0 +1,76 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest installed Xcode
+        run: |
+          set -euo pipefail
+          NEWEST=""
+          for app in /Applications/Xcode*.app; do
+            if [ -L "$app" ]; then continue; fi
+            v=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2>/dev/null || true)
+            if [ -n "$v" ]; then echo "$v $app"; fi
+          done | sort -t. -k1,1n -k2,2n -k3,3n | tee /tmp/xcodes.txt
+          NEWEST=$(tail -n 1 /tmp/xcodes.txt | cut -d' ' -f2-)
+          echo "Selecting: $NEWEST"
+          sudo xcode-select -s "$NEWEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build (Release, unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Plan.xcodeproj \
+            -scheme Plan \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Verify widget extension is embedded
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/Plan.app"
+          test -d "$APP" || { echo "::error::Plan.app not found"; exit 1; }
+          test -d "$APP/PlugIns/PlanWidget.appex" || { echo "::error::PlanWidget.appex missing in Plan.app/PlugIns"; exit 1; }
+          test -f "$APP/PlugIns/PlanWidget.appex/Info.plist" || { echo "::error::PlanWidget.appex has no Info.plist"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/PlugIns/PlanWidget.appex/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$APP/PlugIns/PlanWidget.appex/Info.plist"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          rm -rf out && mkdir -p out/Payload
+          ditto "build/Build/Products/Release-iphoneos/Plan.app" "out/Payload/Plan.app"
+          (cd out && zip -qry ../Plan-unsigned.ipa Payload)
+          ls -lh Plan-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plan-unsigned-ipa
+          path: Plan-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
