@@ -1,0 +1,37 @@
+{
+  "name": "Plan",
+  "subtitle": "Görev ve takvim uygulaması",
+  "iconURL": "https://raw.githubusercontent.com/CalpDev/todo-ios/main/altstore/icon.png",
+  "website": "https://github.com/CalpDev/todo-ios",
+  "tintColor": "#1D69E6",
+  "featuredApps": [
+    "com.planapp.plan"
+  ],
+  "apps": [
+    {
+      "name": "Plan",
+      "bundleIdentifier": "com.planapp.plan",
+      "developerName": "CalpDev",
+      "subtitle": "Görev, takvim ve widget'lar",
+      "localizedDescription": "Kendi sunucuna bağlanan görev ve takvim uygulaması. Widget'lar: Sıradaki Görev, Bugün, Geri Sayım. Kurarken uygulama eklentilerini (app extensions) koru.",
+      "iconURL": "https://raw.githubusercontent.com/CalpDev/todo-ios/main/altstore/icon.png",
+      "tintColor": "#1D69E6",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.2.0",
+          "buildVersion": "1",
+          "date": "2026-12-23T15:01:22Z",
+          "downloadURL": "https://github.com/CalpDev/todo-ios/releases/download/build-2/Plan-unsigned.ipa",
+          "size": 379808,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}

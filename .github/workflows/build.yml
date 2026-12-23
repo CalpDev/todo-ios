@@ -4,10 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'altstore.json']
 
 permissions:
   contents: read
+
+concurrency:
+  group: build
 
 jobs:
   build:
@@ -52,6 +55,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             build
 
       - name: Verify widget extension is embedded
@@ -88,6 +92,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Download IPA
         uses: actions/download-artifact@v4
         with:
@@ -100,3 +108,13 @@ jobs:
           set -euo pipefail
           sha256sum Plan-unsigned.ipa
           gh release create "build-${{ github.run_number }}" Plan-unsigned.ipa --prerelease --target "${{ github.sha }}" --title "Build ${{ github.run_number }}" --notes "Unsigned test build"
+      - name: Update AltStore source
+        run: |
+          set -euo pipefail
+          python3 scripts/make_source.py Plan-unsigned.ipa "https://github.com/${{ github.repository }}/releases/download/build-${{ github.run_number }}/Plan-unsigned.ipa"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add altstore.json
+          git commit -m "Update AltStore source to build ${{ github.run_number }}"
+          git pull --rebase origin main
+          git push origin HEAD:main

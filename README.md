@@ -41,6 +41,16 @@ xcodegen generate
 open Plan.xcodeproj
 ```
 
+## AltStore Kaynağı
+
+AltStore veya SideStore'da *Sources → +* bölümüne şu adresi ekleyin:
+
+```
+https://raw.githubusercontent.com/CalpDev/todo-ios/main/altstore.json
+```
+
+Her derleme bu dosyayı `scripts/make_source.py` ile günceller, yeni sürüm mağazada güncelleme olarak görünür. Depo gizli yapılırsa kaynak çalışmaz.
+
 ## Sideloadly ile İmzalama
 
 1. Sideloadly'yi açın, iPhone'u bağlayın ve `Plan-unsigned.ipa` dosyasını sürükleyin.
