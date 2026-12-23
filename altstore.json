@@ -20,9 +20,9 @@
       "versions": [
         {
           "version": "0.2.0",
-          "buildVersion": "1",
-          "date": "2026-12-23T15:01:22Z",
-          "downloadURL": "https://github.com/CalpDev/todo-ios/releases/download/build-2/Plan-unsigned.ipa",
+          "buildVersion": "3",
+          "date": "2026-12-23T15:03:04Z",
+          "downloadURL": "https://github.com/CalpDev/todo-ios/releases/download/build-3/Plan-unsigned.ipa",
           "size": 379808,
           "minOSVersion": "17.0"
         }
